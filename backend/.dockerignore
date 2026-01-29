@@ -1,0 +1,14 @@
+# .dockerignore (for both backend and frontend)
+# Backend
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.env
+*.db
+*.sqlite3
+.pytest_cache
+.coverage
