@@ -1,3 +1,4 @@
+/* frontend/src/App.jsx */
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Login from './pages/Login';
@@ -6,7 +7,12 @@ import Dashboard from './pages/Dashboard';
 import Portfolio from './pages/Portfolio';
 import Goals from './pages/Goals';
 import Analytics from './pages/Analytics';
+import RMDashboard from './pages/RMDashboard';
+import ClientManagement from './pages/ClientManagement';
+import ClientPortfolioView from './pages/ClientPortfolioView';
+import Proposals from './pages/Proposals';
 import Layout from './components/Layout';
+import ClientProposals from './pages/ClientProposals';
 
 function PrivateRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
@@ -40,6 +46,13 @@ function App() {
             <Route path="portfolio" element={<Portfolio />} />
             <Route path="goals" element={<Goals />} />
             <Route path="analytics" element={<Analytics />} />
+
+            {/* RM Routes */}
+            <Route path="rm/dashboard" element={<RMDashboard />} />
+            <Route path="rm/clients" element={<ClientManagement />} />
+            <Route path="rm/client/:clientId" element={<ClientPortfolioView />} />
+            <Route path="rm/proposals" element={<Proposals />} />
+            <Route path="client/proposals" element={<ClientProposals />} />
           </Route>
         </Routes>
       </AuthProvider>

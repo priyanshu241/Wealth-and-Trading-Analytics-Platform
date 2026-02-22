@@ -3,9 +3,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.core.database import Base, engine
+from app.api import client
 
 # Import routers
-from app.api import auth, portfolio, analytics, goals, alerts
+from app.api import auth, portfolio, analytics, goals, alerts, rm
 
 # Create database tables
 Base.metadata.create_all(bind=engine)
@@ -34,6 +35,8 @@ app.include_router(portfolio.router)
 app.include_router(analytics.router)
 app.include_router(goals.router)
 app.include_router(alerts.router)
+app.include_router(rm.router)
+app.include_router(client.router)
 
 # Health check endpoint
 @app.get("/")

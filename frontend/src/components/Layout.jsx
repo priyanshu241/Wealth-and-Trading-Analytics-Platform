@@ -1,3 +1,4 @@
+/* frontend/src/components/Layout.jsx */
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { 
@@ -7,7 +8,9 @@ import {
   BarChart3, 
   LogOut,
   TrendingUp,
-  User
+  User,
+  Users,
+  UserCog
 } from 'lucide-react';
 
 export default function Layout() {
@@ -19,12 +22,24 @@ export default function Layout() {
     navigate('/login');
   };
 
-  const navItems = [
+  // Check if user is RM
+  const isRM = user?.role === 'relationship_manager';
+
+  const clientNavItems = [
     { path: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
     { path: '/portfolio', icon: Wallet, label: 'Portfolio' },
     { path: '/goals', icon: Target, label: 'Goals' },
     { path: '/analytics', icon: BarChart3, label: 'Analytics' },
+    { path: '/client/proposals', icon: UserCog, label: 'Proposals' },
   ];
+
+  const rmNavItems = [
+    { path: '/rm/dashboard', icon: LayoutDashboard, label: 'RM Dashboard' },
+    { path: '/rm/clients', icon: Users, label: 'Clients' },
+    { path: '/rm/proposals', icon: UserCog, label: 'Proposals' },
+  ];
+
+  const navItems = isRM ? rmNavItems : clientNavItems;
 
   return (
     <div className="min-h-screen bg-gray-50">

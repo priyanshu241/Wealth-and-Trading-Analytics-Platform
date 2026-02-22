@@ -15,6 +15,7 @@ router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 async def register(user_data: UserCreate, db: Session = Depends(get_db)):
+    print("ROLE RECEIVED FROM FRONTEND:", user_data.role)
     """Register a new user"""
     
     # Check if email exists
@@ -38,7 +39,9 @@ async def register(user_data: UserCreate, db: Session = Depends(get_db)):
         email=user_data.email,
         username=user_data.username,
         full_name=user_data.full_name,
-        hashed_password=get_password_hash(user_data.password)
+        hashed_password=get_password_hash(user_data.password),
+        role=user_data.role,  
+        assigned_rm_id=user_data.assigned_rm_id 
     )
     
     db.add(new_user)

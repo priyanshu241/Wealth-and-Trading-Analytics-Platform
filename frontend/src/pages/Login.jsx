@@ -21,8 +21,12 @@ export default function Login() {
     const result = await login(username, password);
     
     if (result.success) {
-      navigate('/dashboard');
-    } else {
+      if (result.role === 'relationship_manager') {
+        navigate('/rm/dashboard');
+        } else {
+        navigate('/dashboard');
+        }
+        } else {
       setError(result.error);
     }
     

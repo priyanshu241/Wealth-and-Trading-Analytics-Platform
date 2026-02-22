@@ -1,10 +1,20 @@
-# Wealth & Trading Analytics Platform
+# Wealth & Trading Analytics Platform — v2
 
-A comprehensive full-stack web application for portfolio management, real-time market tracking, and investment analytics. Built with modern technologies to provide institutional-grade financial analysis tools for individual investors.
+A comprehensive full-stack web application for portfolio management, real-time market tracking, investment analytics, and **relationship manager (RM) workflows**. Built with modern technologies to provide institutional-grade financial tools for individual investors and wealth managers.
 
-## Overview
+---
 
-This platform enables users to track their investment portfolios across multiple asset classes, analyze performance using industry-standard metrics, and plan financial goals with automated calculations. The system integrates with Kotak Securities API for real-time market data and supports both live and demo modes for testing.
+## What's New in v2
+
+- **Role-Based Access Control** — Users register as either `client` or `relationship_manager`
+- **RM Dashboard** — Dedicated dashboard for RMs to monitor all clients, AUM, and performance
+- **Client Management** — RMs can create new clients, assign/unassign existing clients
+- **Proposal System** — RMs can propose buy/sell/rebalance changes to client portfolios; clients approve or reject
+- **Client Proposals Page** — Clients see all pending/reviewed proposals from their RM
+- **Portfolio Execution on Approval** — When a client approves a proposal, the portfolio is updated automatically
+- **Audit Trail** — Every proposal carries RM signature, client signature, timestamps for proposed/reviewed/executed
+
+---
 
 ## Key Features
 
@@ -20,26 +30,34 @@ This platform enables users to track their investment portfolios across multiple
 - CAGR (Compound Annual Growth Rate) analysis
 - Risk-adjusted metrics: Sharpe Ratio, Beta, Alpha
 - Portfolio diversification scoring
-- Benchmark comparison against market indices
+- Benchmark comparison against Nifty 50, Sensex, Gold
 - Concentration risk analysis
 
 ### Goal Planning
 - Create and track multiple financial goals
 - Automated SIP (Systematic Investment Plan) calculation
-- Goal progress monitoring
-- Target date tracking with milestone alerts
+- Goal progress monitoring with on-track/off-track status
+- Target date tracking
+
+### Relationship Manager (RM) Features *(New in v2)*
+- RM Dashboard: total clients, AUM, top performers, underperformers, pending approvals
+- Create client accounts directly from RM interface
+- Assign or unassign existing clients
+- View any client's full portfolio
+- Propose buy/sell/rebalance changes with symbol, quantity, price, reason
+- Track all proposals and their statuses (pending → approved/rejected → executed)
+
+### Client Features *(Enhanced in v2)*
+- View proposals from assigned RM
+- Approve or reject proposals with one click
+- Portfolio auto-updates on proposal approval
 
 ### Market Data
-- Live market indices tracking (Nifty 50, Sensex, Bank Nifty)
+- Live market indices: Nifty 50, Sensex, Bank Nifty
 - Real-time price updates for holdings
-- Historical performance data
-- Market movement indicators
+- Demo mode with simulated data (no API credentials needed)
 
-### Additional Features
-- User authentication with JWT tokens
-- Price and portfolio movement alerts
-- Customizable reporting and data export
-- Responsive design for mobile and desktop
+---
 
 ## Technology Stack
 
@@ -47,10 +65,10 @@ This platform enables users to track their investment portfolios across multiple
 - **Framework:** FastAPI (Python 3.11+)
 - **Database:** PostgreSQL 15 / SQLite
 - **ORM:** SQLAlchemy 2.0
-- **Authentication:** JWT with bcrypt password hashing
+- **Authentication:** JWT with pbkdf2_sha256 password hashing
 - **API Integration:** Kotak Securities REST API
-- **Calculations:** NumPy, SciPy for financial metrics
-- **Server:** Uvicorn ASGI server
+- **Calculations:** NumPy, SciPy
+- **Server:** Uvicorn ASGI
 
 ### Frontend
 - **Framework:** React 18
@@ -58,85 +76,71 @@ This platform enables users to track their investment portfolios across multiple
 - **Routing:** React Router v6
 - **Styling:** Tailwind CSS 3
 - **HTTP Client:** Axios
-- **Data Visualization:** Recharts
+- **Charts:** Recharts
 - **Icons:** Lucide React
 
 ### DevOps
 - **Containerization:** Docker & Docker Compose
-- **Environment:** python-dotenv for configuration
-- **Version Control:** Git
+- **Config Management:** python-dotenv
+
+---
 
 ## Prerequisites
 
-- Python 3.11 or higher
-- Node.js 18 or higher
-- PostgreSQL 15+ (or use SQLite for development)
-- Docker and Docker Compose (optional)
+- Python 3.11+
+- Node.js 18+
+- PostgreSQL 15+ (or SQLite for dev)
+- Docker & Docker Compose (optional)
+
+---
 
 ## Installation
 
-### Using Docker (Recommended)
+### Docker (Recommended)
 
 ```bash
-# Clone the repository
-git clone <repository-url>
+git clone https://github.com/priyanshu241/Wealth-and-Trading-Analytics-Platform.git
 cd wealth-platform
-
-# Start all services
 docker-compose up -d
-
-# Access the application
-# Frontend: http://localhost:5173
-# Backend API: http://localhost:8000
-# API Documentation: http://localhost:8000/docs
 ```
+
+- Frontend: `http://localhost:5173`
+- Backend API: `http://localhost:8000`
+- API Docs: `http://localhost:8000/docs`
 
 ### Manual Setup
 
-#### Backend Setup
+#### Backend
 
 ```bash
-# Navigate to backend directory
 cd backend
-
-# Create virtual environment
 python -m venv venv
 
-# Activate virtual environment
-# On Windows:
+# Windows
 venv\Scripts\activate
-# On macOS/Linux:
+# macOS/Linux
 source venv/bin/activate
 
-# Install dependencies
 pip install -r requirements.txt
-
-# Configure environment variables
 cp .env.example .env
 # Edit .env with your settings
 
-# Start the server
 uvicorn app.main:app --reload
 ```
 
-#### Frontend Setup
+#### Frontend
 
 ```bash
-# Navigate to frontend directory
 cd frontend
-
-# Install dependencies
 npm install
-
-# Start development server
 npm run dev
 ```
 
+---
+
 ## Configuration
 
-### Backend Environment Variables
-
-Create a `.env` file in the `backend` directory:
+### Backend `.env`
 
 ```env
 DEBUG=True
@@ -144,7 +148,7 @@ SECRET_KEY=<your-secret-key-minimum-32-characters>
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/wealth_platform
 DEMO_MODE=True
 
-# Kotak Securities API (optional)
+# Kotak Securities API (optional for live mode)
 KOTAK_API_KEY=
 KOTAK_API_SECRET=
 KOTAK_ACCESS_TOKEN=
@@ -158,162 +162,161 @@ For SQLite (development):
 DATABASE_URL=sqlite:///./wealth_platform.db
 ```
 
-### Kotak Securities API Setup
+---
 
-1. Register at Kotak Securities Developer Portal
-2. Create an application to receive API credentials
-3. Add credentials to `.env` file
-4. Set `DEMO_MODE=False` to use live data
+## User Roles
 
-Note: Demo mode uses simulated market data for testing purposes.
+### Client
+- Register with role: `client`
+- Access: Dashboard, Portfolio, Goals, Analytics, Proposals (from RM)
+- Can approve or reject RM proposals
 
-## Database Setup
+### Relationship Manager (RM)
+- Register with role: `relationship_manager`
+- Access: RM Dashboard, Client Management, Proposals tracker
+- Can create/assign clients, view their portfolios, propose changes
 
-### PostgreSQL
+> **Note:** Role is selected at registration time. It cannot be changed after account creation.
 
-```bash
-# Create database
-psql -U postgres
-CREATE DATABASE wealth_platform;
-\q
-```
+---
 
-### SQLite
+## API Endpoints
 
-No additional setup required. Database file will be created automatically.
+### Authentication
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/auth/register` | Register (client or RM) |
+| POST | `/api/auth/login/json` | Login |
+| GET | `/api/auth/me` | Current user info |
 
-## Usage
+### Portfolio
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/portfolio/holdings` | List holdings |
+| POST | `/api/portfolio/holdings` | Add holding |
+| DELETE | `/api/portfolio/holdings/{id}` | Delete holding |
+| POST | `/api/portfolio/sync-kotak` | Sync from Kotak |
+| GET | `/api/portfolio/transactions` | List transactions |
 
-### Initial Setup
+### Analytics
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/analytics/dashboard` | Full dashboard |
+| GET | `/api/analytics/performance-metrics` | XIRR, CAGR, etc. |
+| GET | `/api/analytics/market-indices` | Nifty, Sensex, BankNifty |
 
-1. Start both backend and frontend servers
-2. Navigate to `http://localhost:5173`
-3. Register a new account
-4. Add investment holdings manually or sync from Kotak Securities
+### Goals & Alerts
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET/POST | `/api/goals` | List / create goals |
+| GET/POST | `/api/alerts` | List / create alerts |
 
-### Adding Holdings
+### RM Endpoints *(New in v2)*
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/rm/dashboard` | RM overview |
+| GET | `/api/rm/clients` | List assigned clients |
+| POST | `/api/rm/clients` | Create new client |
+| PUT | `/api/rm/clients/{id}/assign` | Assign existing client |
+| PUT | `/api/rm/clients/{id}/unassign` | Unassign client |
+| GET | `/api/rm/clients/{id}/portfolio` | View client portfolio |
+| POST | `/api/rm/proposals` | Create proposal |
+| GET | `/api/rm/proposals` | List all RM proposals |
+| PUT | `/api/rm/proposals/{id}/review` | Client approves/rejects |
 
-- Navigate to Portfolio section
-- Click "Add Holding"
-- Enter asset details: symbol, quantity, purchase price
-- Or use "Sync Kotak" to import from your demat account
+### Client Endpoints *(New in v2)*
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/client/proposals` | Client's incoming proposals |
 
-### Viewing Analytics
-
-- Dashboard shows portfolio summary and key metrics
-- Analytics page displays detailed performance calculations
-- Goals section allows creation and tracking of financial objectives
-
-## API Documentation
-
-Interactive API documentation is available at:
-- Swagger UI: `http://localhost:8000/docs`
-- ReDoc: `http://localhost:8000/redoc`
-
-### Main Endpoints
-
-**Authentication:**
-- POST `/api/auth/register` - Create new user account
-- POST `/api/auth/login` - User login
-
-**Portfolio:**
-- GET `/api/portfolio/holdings` - List all holdings
-- POST `/api/portfolio/holdings` - Add new holding
-- POST `/api/portfolio/sync-kotak` - Sync with Kotak Securities
-
-**Analytics:**
-- GET `/api/analytics/dashboard` - Complete analytics overview
-- GET `/api/analytics/performance-metrics` - Detailed metrics
-
-**Goals:**
-- GET `/api/goals` - List financial goals
-- POST `/api/goals` - Create new goal
-
-**Alerts:**
-- GET `/api/alerts` - List active alerts
-- POST `/api/alerts` - Create new alert
+---
 
 ## Project Structure
 
 ```
 wealth-platform/
 ├── backend/
-│   ├── app/
-│   │   ├── api/          # API route handlers
-│   │   ├── core/         # Database and security
-│   │   ├── models/       # SQLAlchemy models
-│   │   ├── schemas/      # Pydantic schemas
-│   │   ├── services/     # Business logic
-│   │   └── utils/        # Helper functions
-│   ├── requirements.txt
-│   └── .env
+│   └── app/
+│       ├── api/
+│       │   ├── auth.py
+│       │   ├── portfolio.py
+│       │   ├── analytics.py
+│       │   ├── goals.py
+│       │   ├── alerts.py
+│       │   ├── rm.py           # New in v2
+│       │   └── client.py       # New in v2
+│       ├── core/
+│       │   ├── database.py
+│       │   ├── security.py
+│       │   └── dependencies.py
+│       ├── models/
+│       │   ├── user.py         # Updated: role, assigned_rm_id
+│       │   ├── portfolio.py
+│       │   ├── transaction.py
+│       │   ├── goal.py
+│       │   ├── alert.py
+│       │   └── proposed_change.py  # New in v2
+│       ├── schemas/
+│       │   ├── user.py         # Updated: role, assigned_rm_id fields
+│       │   ├── portfolio.py
+│       │   ├── transaction.py
+│       │   ├── analytics.py
+│       │   ├── alert.py
+│       │   ├── goal.py
+│       │   └── proposal.py     # New in v2
+│       ├── services/
+│       │   └── kotak_service.py
+│       └── utils/
+│           └── calculations.py
 ├── frontend/
-│   ├── src/
-│   │   ├── components/   # React components
-│   │   ├── pages/        # Page components
-│   │   ├── services/     # API client
-│   │   └── context/      # React context
-│   ├── package.json
-│   └── vite.config.js
-└── docker-compose.yml
+│   └── src/
+│       ├── components/
+│       │   ├── Layout.jsx      # Updated: role-based nav
+│       │   └── AddHoldingModal.jsx
+│       ├── pages/
+│       │   ├── Dashboard.jsx
+│       │   ├── Portfolio.jsx
+│       │   ├── Goals.jsx
+│       │   ├── Analytics.jsx
+│       │   ├── Login.jsx       # Updated: role-based redirect
+│       │   ├── Register.jsx    # Updated: role selector
+│       │   ├── RMDashboard.jsx         # New in v2
+│       │   ├── ClientManagement.jsx    # New in v2
+│       │   ├── ClientPortfolioView.jsx # New in v2
+│       │   ├── Proposals.jsx           # New in v2 (RM view)
+│       │   └── ClientProposals.jsx     # New in v2 (client view)
+│       ├── context/
+│       │   └── AuthContext.jsx # Updated: role in login response
+│       └── services/
+│           └── api.js
+├── docker-compose.yml
+└── requirements.txt
 ```
 
-## Development
+---
 
-### Running Tests
+## Security
 
-```bash
-# Backend tests
-cd backend
-pytest
+- Passwords hashed with pbkdf2_sha256
+- JWT tokens for stateless auth
+- Role-based route protection (RM-only endpoints reject clients)
+- API credentials in environment variables
+- Use HTTPS + rate limiting in production
 
-# Frontend tests
-cd frontend
-npm test
-```
-
-### Building for Production
-
-```bash
-# Backend
-cd backend
-pip install -r requirements.txt
-uvicorn app.main:app --host 0.0.0.0 --port 8000
-
-# Frontend
-cd frontend
-npm run build
-# Serve dist/ folder with nginx or similar
-```
+---
 
 ## Deployment
 
-The application is deployment-ready for major cloud platforms:
+Compatible with: Railway.app, Render.com, AWS EC2/ECS, DigitalOcean, Heroku.
 
-- Railway.app
-- Render.com
-- AWS EC2/ECS
-- DigitalOcean
-- Heroku
+Docker config included for containerized deployment.
 
-Docker configuration is included for containerized deployment.
-
-## Security Considerations
-
-- All passwords are hashed using bcrypt
-- JWT tokens for stateless authentication
-- API credentials stored in environment variables
-- HTTPS recommended for production
-- Rate limiting should be implemented for production use
+---
 
 ## License
 
 MIT License
 
-## Contact
-
-For questions or support, please open an issue in the repository.
-
 ---
 
-**Note:** This project is developed for educational and portfolio demonstration purposes. Always consult with financial advisors for investment decisions.
+> **Disclaimer:** This project is for educational and portfolio demonstration purposes. Always consult a registered financial advisor before making investment decisions.

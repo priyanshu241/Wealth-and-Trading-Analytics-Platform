@@ -41,7 +41,10 @@ export const AuthProvider = ({ children }) => {
       const userResponse = await authAPI.getCurrentUser();
       setUser(userResponse.data);
       
-      return { success: true };
+      return {
+      success: true,
+      role: userResponse.data.role
+      };
     } catch (error) {
       return { 
         success: false, 
@@ -50,13 +53,14 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const register = async (email, username, password, fullName) => {
+  const register = async (email, username, password, fullName, role) => {
     try {
       await authAPI.register({ 
         email, 
         username, 
         password, 
-        full_name: fullName 
+        full_name: fullName,
+        role
       });
       
       // Auto login after registration

@@ -10,7 +10,8 @@ export default function Register() {
     username: '',
     fullName: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
+    role: 'client'
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -45,13 +46,18 @@ export default function Register() {
       formData.email,
       formData.username,
       formData.password,
-      formData.fullName
+      formData.fullName,
+      formData.role
     );
     
     if (result.success) {
-      navigate('/dashboard');
-    } else {
-      setError(result.error);
+      if (result.role === 'relationship_manager') {
+        navigate('/rm/dashboard');
+        } else {
+        navigate('/dashboard');
+        }
+        }else {
+        setError(result.error);
     }
     
     setLoading(false);
@@ -89,6 +95,21 @@ export default function Register() {
                 placeholder="John Doe"
                 required
               />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Register as
+              </label>
+              <select
+                name="role"
+                value={formData.role || 'client'}
+                onChange={handleChange}
+                className="input-field"
+              >
+                <option value="client">Client</option>
+                <option value="relationship_manager">Relationship Manager</option>
+              </select>
             </div>
 
             <div>

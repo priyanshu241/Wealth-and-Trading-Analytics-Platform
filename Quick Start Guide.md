@@ -1,67 +1,64 @@
-# Quick Start Guide
+# Quick Start Guide — v2
 
 ## Overview
 
-This guide will help you set up and run the Wealth & Trading Analytics Platform on your local machine in approximately 10 minutes.
+This guide gets you up and running with the Wealth & Trading Analytics Platform v2 in ~10 minutes.
 
-## Prerequisites Check
+**What's new in v2:** Role-based access (Client / Relationship Manager), RM Dashboard, Client Management, and a full Proposal system.
 
-Before starting, ensure you have:
-- Python 3.11 or higher
-- Node.js 18 or higher
-- PostgreSQL 15+ (or use SQLite for quick setup)
+---
+
+## Prerequisites
+
+- Python 3.11+
+- Node.js 18+
+- PostgreSQL 15+ (or SQLite for quick setup)
 - Git
-- A terminal/command prompt
+- Terminal / command prompt
 
-## Installation Methods
+---
 
-Choose one of the following methods:
+## Installation
 
-### Method 1: Docker Setup (Fastest)
+### Method 1: Docker (Fastest)
 
 ```bash
-# Clone repository
-git clone <repository-url>
+git clone https://github.com/priyanshu241/Wealth-and-Trading-Analytics-Platform.git
 cd wealth-platform
 
-# Start all services
 docker-compose up -d
 
-# Check if services are running
 docker-compose ps
-
-# Access application
-# Frontend: http://localhost:5173
-# Backend: http://localhost:8000/docs
 ```
 
-If successful, skip to "First Use" section below.
+- Frontend: `http://localhost:5173`
+- Backend: `http://localhost:8000/docs`
+
+If this works, skip to **First Use** below.
+
+---
 
 ### Method 2: Manual Setup
 
-#### Step 1: Backend Setup
+#### Step 1: Backend
 
 ```bash
-# Navigate to backend directory
 cd backend
 
-# Create and activate virtual environment
 python -m venv venv
 
-# Activate (Windows)
+# Windows
 venv\Scripts\activate
-
-# Activate (macOS/Linux)
+# macOS/Linux
 source venv/bin/activate
 
-# Install dependencies
 pip install -r requirements.txt
 
-# Create environment file
 cp .env.example .env
 ```
 
-Edit `backend/.env` file:
+Edit `backend/.env`:
+
 ```env
 DEBUG=True
 SECRET_KEY=change-this-to-a-secure-random-string-minimum-32-characters
@@ -69,112 +66,169 @@ DATABASE_URL=sqlite:///./wealth_platform.db
 DEMO_MODE=True
 ```
 
-Start backend server:
+Start the server:
+
 ```bash
 uvicorn app.main:app --reload
 ```
 
-Backend should now be running at `http://127.0.0.1:8000`
+Backend runs at `http://127.0.0.1:8000`
 
-#### Step 2: Frontend Setup
+#### Step 2: Frontend
 
-Open a new terminal window:
+Open a new terminal:
 
 ```bash
-# Navigate to frontend directory
 cd frontend
-
-# Install dependencies
 npm install
-
-# Start development server
 npm run dev
 ```
 
-Frontend should now be running at `http://localhost:5173`
+Frontend runs at `http://localhost:5173`
+
+---
 
 ## Database Setup
 
-### Using SQLite (Simplest)
+### SQLite (Simplest — no extra setup)
 
-No additional setup required. The database file will be created automatically when the backend starts.
+Use `DATABASE_URL=sqlite:///./wealth_platform.db` in `.env`. The file is created automatically.
 
-### Using PostgreSQL
+### PostgreSQL
 
 ```bash
-# Start PostgreSQL service
-# Then create database
-
 psql -U postgres
 CREATE DATABASE wealth_platform;
 \q
 ```
 
-Update `backend/.env`:
+Update `.env`:
+
 ```env
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/wealth_platform
 ```
 
+---
+
 ## First Use
 
-1. Open browser and navigate to `http://localhost:5173`
-2. Click "Sign up" to create a new account
-3. Fill in registration details
-4. Log in with your credentials
+1. Open `http://localhost:5173`
+2. Click **Sign up**
+3. Choose your role:
+   - **Client** — for individual investors
+   - **Relationship Manager** — for wealth managers managing multiple clients
+4. Fill in registration details and submit
+5. You'll be redirected to the appropriate dashboard based on your role
 
-## Adding Your First Investment
+---
 
-1. Navigate to "Portfolio" section
-2. Click "Add Holding" button
-3. Fill in details:
-   - Asset Type: Select type (Equity, Mutual Fund, etc.)
-   - Symbol: Stock ticker or fund code
-   - Name: Full name of the asset
-   - Quantity: Number of units held
-   - Average Buy Price: Price per unit (not total amount)
-   - Exchange: NSE/BSE/Other
+## Client Workflow
 
-4. Click "Add Holding"
-5. View your portfolio with live prices (demo mode) or real prices (if Kotak API configured)
+### 1. Add Your First Holding
 
-## Exploring Features
+1. Go to **Portfolio**
+2. Click **Add Holding**
+3. Fill in:
+   - Asset Type (Equity, MF, Crypto, etc.)
+   - Symbol (e.g., `RELIANCE`)
+   - Asset Name
+   - Quantity
+   - Average Buy Price
+   - Exchange (NSE/BSE)
+4. Click **Add Holding**
 
-### Dashboard
-- View overall portfolio performance
+### 2. View Dashboard
+
 - See total invested vs current value
-- Check today's profit/loss
-- Analyze asset allocation
+- Today's P&L
+- Asset allocation pie chart
+- Top gainers and losers
+- Diversification score
 
-### Analytics
-- Review XIRR and CAGR calculations
-- View performance metrics
-- Compare against market benchmarks
+### 3. Set Financial Goals
 
-### Goals
-- Set financial targets
-- Calculate required monthly investments
-- Track progress toward goals
+1. Go to **Goals**
+2. Click **Add Goal**
+3. Enter goal name, target amount, target date, expected return rate
+4. The platform auto-calculates required monthly SIP
 
-## Configuration Options
+### 4. View Analytics
 
-### Demo Mode vs Live Mode
+- XIRR and CAGR
+- Absolute and percentage returns
+- Investment summary
 
-**Demo Mode (Default):**
-- Uses simulated market data
-- Safe for testing
-- No API credentials required
+### 5. View Proposals from RM
 
-**Live Mode:**
-- Requires Kotak Securities API credentials
-- Real-time market data
-- Set `DEMO_MODE=False` in `.env`
+1. Go to **Proposals** (in sidebar)
+2. See all pending proposals from your assigned RM
+3. Review symbol, quantity, price, reason
+4. Click **Approve** or **Reject**
+5. Approved proposals automatically update your portfolio
 
-### Kotak Securities API Setup
+---
 
-1. Register at Kotak Securities Developer Portal
-2. Create an application
-3. Obtain API credentials
-4. Update `backend/.env`:
+## Relationship Manager (RM) Workflow
+
+### 1. RM Dashboard
+
+After login you land on the **RM Dashboard** showing:
+- Total clients and AUM
+- Pending proposal approvals
+- Top performers
+- Clients needing attention
+
+### 2. Manage Clients
+
+Go to **Clients**:
+
+**Create a new client:**
+1. Click **New Client**
+2. Fill in name, email, username, password
+3. Client account is created and auto-assigned to you
+
+**Assign an existing client:**
+1. Click **Assign Existing Client**
+2. Enter the client's user ID
+3. Client is now linked to your account
+
+**Unassign a client:**
+- Click the unassign icon next to any client in the table
+
+### 3. View Client Portfolio
+
+1. Click the **eye icon** next to any client
+2. View their holdings, total invested, current value, returns
+3. Click **Propose Change** to send a recommendation
+
+### 4. Create a Proposal
+
+Fill in:
+- **Change Type:** Buy / Sell / Rebalance
+- **Product Type:** CNC (Delivery), MIS (Intraday), Futures, Options
+- **Symbol:** e.g., `RELIANCE`
+- **Quantity** and **Price**
+- **Target Allocation %** (optional)
+- **Reason:** Why you're recommending this
+
+Click **Send Proposal** — the client receives it instantly.
+
+### 5. Track Proposals
+
+Go to **Proposals** in the RM sidebar to see all proposals you've sent with statuses: `pending`, `approved`, `rejected`, `executed`.
+
+---
+
+## Demo Mode vs Live Mode
+
+| | Demo Mode | Live Mode |
+|---|---|---|
+| Market data | Simulated (randomized) | Real-time from Kotak API |
+| Setup required | None | Kotak API credentials |
+| Default | ✅ Yes | ❌ No |
+
+To switch to live mode, add Kotak credentials to `.env` and set `DEMO_MODE=False`:
+
 ```env
 KOTAK_API_KEY=your_api_key
 KOTAK_API_SECRET=your_api_secret
@@ -184,165 +238,102 @@ KOTAK_CONSUMER_KEY=your_consumer_key
 KOTAK_CONSUMER_SECRET=your_consumer_secret
 DEMO_MODE=False
 ```
-5. Restart backend server
 
-## Verification Steps
+Restart the backend after changes.
 
-### Backend Health Check
+---
+
+## Verification
 
 ```bash
-# Test backend is running
+# Backend health check
 curl http://localhost:8000/health
-
-# Expected response:
-# {"status": "healthy"}
+# Expected: {"status": "healthy"}
 ```
 
-### Frontend Access
+API docs: `http://localhost:8000/docs`
 
-Open `http://localhost:5173` in browser. You should see the login page.
+---
 
-### API Documentation
-
-Visit `http://localhost:8000/docs` to view interactive API documentation.
-
-## Common Issues and Solutions
+## Common Issues
 
 ### Port Already in Use
 
-**Error:** Address already in use
-
-**Solution:**
 ```bash
-# Change port in backend
+# Backend on different port
 uvicorn app.main:app --reload --port 8001
 
-# Change port in frontend (vite.config.js)
-server: { port: 3000 }
+# Frontend: edit server.port in vite.config.js
 ```
 
 ### Database Connection Failed
 
-**Error:** Could not connect to database
-
-**Solution:**
 - Check PostgreSQL is running
-- Verify DATABASE_URL in .env
-- Or switch to SQLite for quick setup
+- Verify `DATABASE_URL` in `.env`
+- Switch to SQLite for quick fix
 
-### Module Not Found (Backend)
+### ModuleNotFoundError (Backend)
 
-**Error:** ModuleNotFoundError
-
-**Solution:**
 ```bash
-# Ensure virtual environment is activated
-# Reinstall dependencies
+# Ensure venv is active, then:
 pip install -r requirements.txt
 ```
 
-### Dependencies Installation Failed (Frontend)
+### npm Install Errors
 
-**Error:** npm install errors
-
-**Solution:**
 ```bash
-# Clear cache and reinstall
 rm -rf node_modules package-lock.json
 npm install
 ```
 
-### Virtual Environment Not Activating
+### PowerShell: venv not activating
 
-**Windows PowerShell:**
 ```powershell
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 venv\Scripts\Activate.ps1
 ```
 
-**Git Bash on Windows:**
-```bash
-source venv/Scripts/activate
-```
+### RM gets 403 on client endpoints
 
-## Development Workflow
+Make sure you registered with role `relationship_manager`, not `client`. Roles cannot be changed after registration.
 
-### Making Changes
+### Proposal not updating portfolio
 
-**Backend changes:**
-- Edit files in `backend/app/`
-- Server auto-reloads (if using --reload flag)
-- No restart needed
+Ensure the proposal status goes to `executed` (not just `approved`). Check backend logs for errors in the buy/sell execution logic.
 
-**Frontend changes:**
-- Edit files in `frontend/src/`
-- Vite auto-reloads in browser
-- No restart needed
+---
 
-### Testing Locally
-
-```bash
-# Backend
-cd backend
-pytest
-
-# Frontend
-cd frontend
-npm test
-```
-
-### Stopping Services
+## Stopping Services
 
 **Docker:**
 ```bash
 docker-compose down
 ```
 
-**Manual setup:**
-- Press Ctrl+C in each terminal window
-- Deactivate virtual environment: `deactivate`
+**Manual:**
+- `Ctrl+C` in each terminal
+- `deactivate` to exit Python venv
 
-## Next Steps
+---
 
-After successful setup:
+## Production Checklist
 
-1. Explore all features (Dashboard, Portfolio, Goals, Analytics)
-2. Review API documentation at `/docs`
-3. Add multiple holdings to see analytics
-4. Create financial goals and track progress
-5. Configure Kotak API for real market data (optional)
+- [ ] Set a strong `SECRET_KEY` (32+ random chars)
+- [ ] Set `DEBUG=False`
+- [ ] Use PostgreSQL (not SQLite)
+- [ ] Configure HTTPS
+- [ ] Set up reverse proxy (nginx)
+- [ ] Implement rate limiting
+- [ ] Schedule regular DB backups
 
-## Getting Help
-
-If you encounter issues:
-
-1. Check error logs in terminal
-2. Review this guide's troubleshooting section
-3. Verify all prerequisites are installed
-4. Check that both backend and frontend are running
-5. Open an issue in the repository with error details
-
-## Production Deployment
-
-For deploying to production:
-
-1. Update `SECRET_KEY` in `.env` to a secure random string
-2. Set `DEBUG=False`
-3. Use PostgreSQL instead of SQLite
-4. Configure HTTPS
-5. Set up reverse proxy (nginx)
-6. Implement rate limiting
-7. Regular database backups
-
-Refer to deployment documentation for platform-specific instructions.
+---
 
 ## Summary
 
-You should now have:
-- Backend running on port 8000
-- Frontend running on port 5173
-- Database configured and accessible
-- User account created
-- First investment added
+After setup you'll have:
 
-The platform is ready for use. Explore the features and customize as needed.
+- Backend on port 8000
+- Frontend on port 5173
+- Database running
+- Ability to register as **Client** or **Relationship Manager**
+- Full portfolio tracking, analytics, goals, and RM proposal workflow ready to use

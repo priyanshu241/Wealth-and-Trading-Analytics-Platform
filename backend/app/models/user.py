@@ -1,5 +1,4 @@
-# backend/app/models/user.py
-from sqlalchemy import Column, Integer, String, Boolean, DateTime
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from app.core.database import Base
@@ -14,6 +13,11 @@ class User(Base):
     full_name = Column(String)
     is_active = Column(Boolean, default=True)
     is_superuser = Column(Boolean, default=False)
+    
+    # RM FEATURES
+    role = Column(String, default="client", nullable=False)  # "client" or "rm"
+    assigned_rm_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
@@ -22,3 +26,8 @@ class User(Base):
     transactions = relationship("Transaction", back_populates="user", cascade="all, delete-orphan")
     goals = relationship("Goal", back_populates="user", cascade="all, delete-orphan")
     alerts = relationship("Alert", back_populates="user", cascade="all, delete-orphan")
+    
+    # RM relationships
+    assigned_rm = relationship("User", remote_side=[id], foreign_keys=[assigned_rm_id], backref="clients")
+    proposals_created = relationship("ProposedChange", foreign_keys="ProposedChange.rm_id", back_populates="rm")
+    proposals_received = relationship("ProposedChange", foreign_keys="ProposedChange.client_id", back_populates="client")

@@ -7,9 +7,11 @@ class UserBase(BaseModel):
     email: EmailStr
     username: str
     full_name: Optional[str] = None
+    role: Optional[str] = "client" 
 
 class UserCreate(UserBase):
     password: str
+    assigned_rm_id: Optional[int] = None  
 
 class UserLogin(BaseModel):
     username: str
@@ -19,6 +21,7 @@ class UserResponse(UserBase):
     id: int
     is_active: bool
     created_at: datetime
+    assigned_rm_id: Optional[int] 
     
     class Config:
         from_attributes = True
